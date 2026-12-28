@@ -1,0 +1,126 @@
+---
+import Icon from './Icon.astro';
+import { settings, tel, waLink, waNumber, mapEmbed, mapLink, nb } from '../lib/client';
+const { t } = Astro.props;
+const hello = `${t.ui.waHello} «${settings.brand}».`;
+const viaWa = settings.form === 'whatsapp';
+const words = { hello, name: t.ui.name, phone: t.ui.phoneField, service: t.ui.service, message: t.ui.message, sending: t.ui.sending, sent: t.ui.sent, sentWa: t.ui.sentWa, needName: t.ui.needName, needPhone: t.ui.needPhone, failed: t.ui.failed };
+---
+<section class="contacts" id="contacts">
+  <div class="info">
+    <h2>{t.ui.contacts}</h2>
+    <dl>
+      <div><dt>{t.ui.phone}</dt><dd><a class="big" href={tel} data-goal="call">{settings.phone.replace(/ /g, '\u00a0')}</a></dd></div>
+      <div><dt>{t.ui.address}</dt><dd>{nb(t.address)}{mapLink && <><br /><a href={mapLink} target="_blank" rel="noopener">{t.ui.map}</a></>}</dd></div>
+      {t.hours && <div><dt>{t.ui.hours}</dt><dd>{t.hours}</dd></div>}
+    </dl>
+    {mapEmbed && <iframe class="map" src={mapEmbed} title={`${t.ui.mapTitle}: ${t.address}`} loading="lazy"></iframe>}
+    <div class="ways">
+      <a class="btn wa" href={waLink(hello)} target="_blank" rel="noopener" data-goal="whatsapp"><Icon name="whatsapp" />{t.ui.whatsapp}</a>
+      {settings.links?.map((l) => <a class="btn line" href={l.url} target="_blank" rel="noopener">{l.name}</a>)}
+    </div>
+  </div>
+
+  <form id="order" novalidate data-mode={settings.form} data-wa={waNumber} data-words={JSON.stringify(words)}>
+    <h2>{t.ui.formTitle}</h2>
+    <p class="lead">{t.ui.formLead}</p>
+    <label>{t.ui.name}<input name="name" autocomplete="name" maxlength="80" required aria-describedby="form-status" /></label>
+    <label>{t.ui.phoneField}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+7" required aria-describedby="form-status" /></label>
+    <label class="wide">{t.ui.service}
+      <select name="service"><option value="">{t.ui.serviceEmpty}</option>{t.services.map((s: any) => <option>{s.name}</option>)}</select>
+    </label>
+    <label class="wide">{t.ui.message}<textarea name="message" rows="3" maxlength="1000"></textarea></label>
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="btn main wide" type="submit">{viaWa ? t.ui.sendWa : t.ui.send}</button>
+    <p class="status wide" id="form-status" role="status"></p>
+    <a class="btn wa wide" href={waLink(hello)} hidden target="_blank" rel="noopener"><Icon name="whatsapp" />{t.ui.sendWa}</a>
+    <p class="consent wide">{t.ui.consent}</p>
+  </form>
+</section>
+
+<style>
+  .contacts { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); gap: var(--seam); padding: 0 var(--seam); margin-top: clamp(72px, 9vw, 128px); }
+  .info, form { padding: clamp(22px, 3.4vw, 52px); border-radius: var(--r); background: var(--surface); }
+  .info { display: flex; flex-direction: column; gap: 32px; }
+  h2 { margin: 0; }
+  dl { display: grid; gap: 20px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-size: 1.125rem; }
+  .big { font-size: clamp(1.5rem, 2.4vw, 2.125rem); font-weight: 700; letter-spacing: -.03em; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .map { display: block; flex: 1; width: 100%; min-height: 260px; border: 0; border-radius: var(--r); background: var(--line); }
+  .ways { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-content: start; }
+  form h2, .lead, .wide { grid-column: 1 / -1; }
+  .lead { margin: -4px 0 8px; color: var(--muted); font-size: 1.0625rem; }
+  label { display: grid; gap: 6px; font-weight: 500; }
+  input, select, textarea { width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid var(--field); border-radius: var(--r); background: var(--bg); color: var(--text); font: inherit; font-weight: 400; }
+  select { appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(-45deg, transparent 50%, var(--text) 50%); background-size: 7px 7px; background-position: right 21px center, right 14px center; background-repeat: no-repeat; }
+  textarea { resize: vertical; }
+  [aria-invalid='true'] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+  .trap { position: absolute; left: -9999px; width: 1px; min-height: 0; }
+  .status { font-weight: 500; }
+  .status:empty { display: none; }
+  .status.bad { color: var(--error); }
+  .status.ok { padding: 14px 16px; background: var(--accent); color: var(--on-accent); border-radius: var(--r); }
+  .consent { color: var(--muted); font-size: .875rem; }
+  @media (max-width: 860px) { .contacts { grid-template-columns: minmax(0, 1fr); } form { order: -1; } }
+  @media (max-width: 560px) { form { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#order')!;
+  const w = JSON.parse(form.dataset.words!);
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  const status = form.querySelector<HTMLElement>('.status')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const fallback = form.querySelector<HTMLAnchorElement>('.wa')!;
+  const opened = Date.now();
+  const say = (text: string, kind = '') => { status.textContent = text; status.className = `status wide ${kind}`; };
+  const goal = (name: string) => document.dispatchEvent(new CustomEvent('goal', { detail: name }));
+
+  // Кнопка «Заказать» у услуги подставляет эту услугу в форму.
+  document.querySelectorAll<HTMLElement>('[data-service]').forEach((a) =>
+    a.addEventListener('click', () => { field('service').value = a.dataset.service!; }));
+
+  const invalid = (name: string, text: string) => { field(name).setAttribute('aria-invalid', 'true'); field(name).focus(); say(text, 'bad'); };
+  form.addEventListener('input', (e) => {
+    (e.target as Element).removeAttribute('aria-invalid');
+    if (status.classList.contains('bad') && fallback.hidden) say('');
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    fallback.hidden = true;
+    const data = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v).trim()]));
+    if (!data.name) return invalid('name', w.needName);
+    if (data.phone.replace(/\D/g, '').length < 10) return invalid('phone', w.needPhone);
+
+    const text = [w.hello, ...['name', 'phone', 'service', 'message'].filter((k) => data[k]).map((k) => `${w[k]}: ${data[k]}`)].join('\n');
+    const wa = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`;
+    if (form.dataset.mode === 'whatsapp') {
+      window.open(wa, '_blank', 'noopener');
+      say(w.sentWa, 'ok');
+      goal('lead');
+      return;
+    }
+
+    button.disabled = true;
+    say(w.sending);
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, page: location.href, took: Date.now() - opened }), signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      say(w.sent, 'ok');
+      goal('lead');
+    } catch {
+      // Заявка не теряется: тот же текст уходит в WhatsApp одной кнопкой.
+      say(w.failed, 'bad');
+      fallback.href = wa;
+      fallback.hidden = false;
+      fallback.scrollIntoView({ block: 'center' });
+    } finally { button.disabled = false; }
+  });
+</script>

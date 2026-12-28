@@ -1,0 +1,28 @@
+@import '@fontsource-variable/golos-text/index.css';
+
+/* Цвета приходят из client/client.ts через src/lib/theme.ts. Здесь только размеры и общие элементы. */
+:root { --seam: 6px; --r: 4px; --pad: clamp(18px, 3.4vw, 58px); --wa: #0b7a4b; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--text); font: 400 1rem/1.5 'Golos Text Variable', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.say :focus-visible { outline-color: var(--on-accent); }
+
+.block { padding: clamp(72px, 9vw, 128px) var(--pad) 0; scroll-margin-top: -20px; }
+h2 { margin-bottom: clamp(24px, 3vw, 40px); font-size: clamp(1.75rem, 3.2vw, 2.75rem); line-height: 1.1; letter-spacing: -.03em; font-weight: 700; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 11px 20px; border: 1.5px solid transparent; border-radius: var(--r); font: 600 1rem/1.25 'Golos Text Variable', system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.btn[hidden] { display: none; }
+.btn[disabled] { opacity: .6; cursor: default; }
+.btn.main { background-color: var(--accent); color: var(--on-accent); }
+.btn.main:hover { background-color: var(--accent-hover); }
+.btn.line { background: none; border-color: var(--field); color: var(--text); }
+.btn.line:hover { border-color: var(--text); }
+.btn.wa { background-color: var(--wa); color: #fff; }
+
+footer { padding: 28px var(--pad); color: var(--muted); font-size: .9375rem; }
+@media (max-width: 860px) { footer { padding-bottom: calc(28px + env(safe-area-inset-bottom)); } }
+@media (min-width: 1680px) { body { max-width: 1680px; margin-inline: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

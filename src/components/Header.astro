@@ -1,0 +1,65 @@
+---
+import Icon from './Icon.astro';
+import { settings, langs, pathOf, tel, textsOf } from '../lib/client';
+import { htmlLang } from '../lib/ui';
+import { logoUrl } from '../lib/photos';
+const { t, lang } = Astro.props;
+const nav = [
+  ['services', t.ui.services],
+  t.steps?.length && ['steps', t.ui.steps],
+  t.works?.length && ['works', t.ui.works],
+  t.reviews?.length && ['reviews', t.ui.reviews],
+  t.faq?.length && ['faq', t.ui.faq],
+  ['contacts', t.ui.contacts],
+].filter(Boolean) as [string, string][];
+---
+{settings.demo && <p class="demo">{t.ui.demo}</p>}
+<header>
+  <a class="brand" href={pathOf(lang)}>
+    {settings.logo ? <img src={logoUrl(settings.logo)} alt={settings.brand} height="40" /> : settings.brand}
+  </a>
+  <nav class="links" aria-label={t.ui.menu}>{nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
+  {langs.length > 1 && (
+    <div class="langs">
+      {langs.map((l) => <a href={pathOf(l)} lang={htmlLang[l]} hreflang={htmlLang[l]} aria-current={l === lang ? 'true' : undefined}>{textsOf(l).ui.langName}</a>)}
+    </div>
+  )}
+  <a class="tel" href={tel}>{settings.phone.replace(/ /g, '\u00a0')}</a>
+  <details class="burger">
+    <summary aria-label={t.ui.menu}><Icon name="menu" size={24} /></summary>
+    <nav aria-label={t.ui.menu}>{nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}<a href={tel}>{settings.phone}</a></nav>
+  </details>
+</header>
+
+<style>
+  .demo { padding: 7px var(--pad); background: var(--text); color: var(--bg); font-size: .875rem; text-align: center; }
+  header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 28px; min-height: 68px; padding: 0 var(--pad); background: var(--bg); }
+  a { text-decoration: none; }
+  .brand { margin-right: auto; font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .brand img { display: block; height: 40px; width: auto; max-width: 200px; object-fit: contain; }
+  .links { display: flex; gap: 24px; }
+  .links a, .tel { white-space: nowrap; }
+  .links a:hover, .tel:hover { color: var(--accent-text); }
+  .tel { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .langs { display: flex; }
+  .langs a { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--muted); }
+  .langs a[aria-current] { color: var(--text); font-weight: 600; }
+  .burger { display: none; }
+  @media (max-width: 1340px) {
+    header { gap: 8px; min-height: 60px; }
+    .links { display: none; }
+    .burger { display: block; }
+    summary { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; list-style: none; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    .burger nav { position: absolute; inset: 100% 0 auto; display: grid; padding: 4px var(--pad) 16px; background: var(--bg); border-bottom: 1px solid var(--line); max-height: calc(100dvh - 60px); overflow: auto; }
+    .burger nav a { padding: 14px 0; border-top: 1px solid var(--line); font-size: 1.125rem; }
+  }
+  @media (max-width: 640px) { .tel { display: none; } .brand { font-size: 1.25rem; } .brand img { max-width: 150px; } }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.burger')!;
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('nav a')) menu.open = false; });
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.open = false; });
+</script>

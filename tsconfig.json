@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": { "paths": { "@client/*": ["./client/*"] } },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
+}

@@ -1,0 +1,33 @@
+---
+import { settings } from '../lib/client';
+---
+<script is:inline define:vars={{ ym_id: settings.yandexMetrikaId || '', ga_id: settings.googleAnalyticsId || '' }}>
+  // Цели: lead (заявка), whatsapp и call (нажатия). В Метрике это «JavaScript-событие», в GA4 событие.
+  (function () {
+    var send = function (name) {
+      if (ym_id && window.ym) ym(Number(ym_id), 'reachGoal', name);
+      if (ga_id && window.gtag) gtag('event', name === 'lead' ? 'generate_lead' : name);
+    };
+    document.addEventListener('goal', function (e) { send(e.detail); });
+    document.addEventListener('click', function (e) { var a = e.target.closest('[data-goal]'); if (a) send(a.dataset.goal); });
+    var add = function (src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.append(s); };
+    if (ym_id) {
+      window.ym = window.ym || function () { (ym.a = ym.a || []).push(arguments); };
+      ym.l = Date.now();
+      ym(Number(ym_id), 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+    }
+    if (ga_id) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', ga_id);
+    }
+    // Счётчики грузятся после показа страницы и не тормозят первый экран.
+    addEventListener('load', function () {
+      setTimeout(function () {
+        if (ym_id) add('https://mc.yandex.ru/metrika/tag.js');
+        if (ga_id) add('https://www.googletagmanager.com/gtag/js?id=' + ga_id);
+      }, 1200);
+    });
+  })();
+</script>

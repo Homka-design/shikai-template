@@ -1,0 +1,75 @@
+---
+import '../styles.css';
+import { getImage } from 'astro:assets';
+import { settings, langs, pathOf, textsOf } from '../lib/client';
+import { htmlLang } from '../lib/ui';
+import { palette } from '../lib/theme';
+import { photo } from '../lib/photos';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Services from './Services.astro';
+import Steps from './Steps.astro';
+import Works from './Works.astro';
+import Reviews from './Reviews.astro';
+import Faq from './Faq.astro';
+import Contacts from './Contacts.astro';
+import MobileBar from './MobileBar.astro';
+import Analytics from './Analytics.astro';
+import cyrillic from '@fontsource-variable/golos-text/files/golos-text-cyrillic-wght-normal.woff2?url';
+
+const { lang } = Astro.props;
+const t = textsOf(lang);
+const colors = palette(settings.colors);
+const vars = Object.entries(colors).map(([k, v]) => `--${k}:${v}`).join(';');
+const abs = (p: string) => new URL(p, Astro.site).toString();
+const main = settings.heroPhoto || t.works?.[0]?.photo;
+const og = main && abs((await getImage({ src: photo(main), width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src);
+const closed = !settings.indexing || settings.demo;
+const business = {
+  '@context': 'https://schema.org', '@type': 'LocalBusiness', name: settings.brand, description: t.seoDescription, url: abs(pathOf(lang)),
+  telephone: settings.phone, image: og, address: { '@type': 'PostalAddress', streetAddress: t.address, addressCountry: 'KZ' },
+  sameAs: settings.links?.map((l) => l.url),
+  makesOffer: t.services.map((s) => ({ '@type': 'Offer', description: s.price, itemOffered: { '@type': 'Service', name: s.name, description: s.desc } })),
+};
+---
+<!doctype html>
+<html lang={htmlLang[lang as keyof typeof htmlLang]} style={vars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.seoTitle}</title>
+    <meta name="description" content={t.seoDescription} />
+    {closed && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={abs(pathOf(lang))} />
+    {langs.length > 1 && langs.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={abs(pathOf(l))} />)}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={cyrillic} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content={colors.bg} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={settings.brand} />
+    <meta property="og:title" content={t.seoTitle} />
+    <meta property="og:description" content={t.seoDescription} />
+    <meta property="og:url" content={abs(pathOf(lang))} />
+    {og && <meta property="og:image" content={og} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(business).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <Header t={t} lang={lang} />
+    <main>
+      <Hero t={t} />
+      <Services t={t} />
+      {t.steps?.length ? <Steps t={t} /> : null}
+      {t.works?.length ? <Works t={t} /> : null}
+      {t.reviews?.length ? <Reviews t={t} /> : null}
+      {t.faq?.length ? <Faq t={t} /> : null}
+      <Contacts t={t} />
+    </main>
+    <footer>
+      <span>© {new Date().getFullYear()} {settings.legal || settings.brand}</span>
+    </footer>
+    <MobileBar t={t} />
+    {(settings.yandexMetrikaId || settings.googleAnalyticsId) && <Analytics />}
+  </body>
+</html>

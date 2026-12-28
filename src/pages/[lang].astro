@@ -1,0 +1,6 @@
+---
+import Page from '../components/Page.astro';
+import { langs } from '../lib/client';
+export const getStaticPaths = () => langs.slice(1).map((lang) => ({ params: { lang } }));
+---
+<Page lang={Astro.params.lang} />

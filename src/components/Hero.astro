@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { settings, waLink, nb } from '../lib/client';
+import { photo } from '../lib/photos';
+const { t } = Astro.props;
+const main = settings.heroPhoto || t.works?.[0]?.photo;
+const second = settings.secondPhoto;
+// Размер заголовка ограничен самым длинным словом, чтобы оно не рвалось на две строки.
+const longest = Math.max(...t.title.split(/[\s-]+/).map((x: string) => x.length));
+const hello = `${t.ui.waHello} «${settings.brand}».`;
+---
+<section class:list={['hero', !main && 'no-photo']}>
+  <div class="say">
+    <h1 style={`--longest:${longest}`}>{nb(t.title)}</h1>
+    <p>{nb(t.lead)}</p>
+    <div class="act">
+      <a class="btn invert" href="#order">{t.ui.order}</a>
+      <a class="btn ghost" href={waLink(hello)} target="_blank" rel="noopener" data-goal="whatsapp"><Icon name="whatsapp" />{t.ui.whatsapp}</a>
+    </div>
+  </div>
+  {main && <div class="main"><Image src={photo(main)} alt="" widths={[480, 800, 1200, 1600]} sizes="(max-width: 860px) 100vw, 55vw" loading="eager" fetchpriority="high" /></div>}
+  {t.facts?.length > 0 && (
+    <ul class="facts">
+      {second && <li class="second"><Image src={photo(second)} alt="" widths={[400, 800]} sizes="(max-width: 860px) 50vw, 25vw" loading="eager" /></li>}
+      {t.facts.map((f: any) => <li><strong>{nb(f.big)}</strong><span>{nb(f.text)}</span></li>)}
+    </ul>
+  )}
+  {t.promo && <p class="promo">{nb(t.promo)}</p>}
+</section>
+
+<style>
+  /* Первый экран собран как стена из плиток: ровный шов между всеми частями задаёт --seam. */
+  .hero { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); gap: var(--seam); padding: 0 var(--seam); }
+  .no-photo { grid-template-columns: minmax(0, 1fr); }
+  .say { display: flex; flex-direction: column; gap: 22px; padding: clamp(24px, 3.4vw, 52px); background: var(--accent); color: var(--on-accent); border-radius: var(--r); min-height: min(600px, 68vh); container-type: inline-size; }
+  h1 { font-size: min(clamp(1.75rem, .9rem + 3.6vw, 4rem), 100cqi / var(--longest) / .64); line-height: 1.04; letter-spacing: -.035em; font-weight: 700; text-wrap: balance; overflow-wrap: break-word; }
+  .say p { max-width: 46ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.5; }
+  .act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 12px; }
+  .invert { background: var(--on-accent); color: var(--accent); }
+  .invert:hover { opacity: .9; }
+  .ghost { border-color: currentColor; }
+  .ghost:hover { background: var(--accent-hover); }
+  .main { position: relative; overflow: hidden; border-radius: var(--r); background: var(--line); }
+  .main :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--seam); }
+  .facts li { flex: 1 1 210px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 172px; padding: 20px 22px; background: var(--surface); border-radius: var(--r); }
+  .facts strong { font-size: clamp(1.375rem, 1.9vw, 1.75rem); line-height: 1.12; letter-spacing: -.025em; font-weight: 700; }
+  .facts span { color: var(--muted); }
+  .facts .second { position: relative; padding: 0; overflow: hidden; }
+  .second :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
+  .promo { grid-column: 1 / -1; padding: 16px 22px; background: var(--text); color: var(--bg); border-radius: var(--r); font-size: 1.0625rem; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .say { min-height: 0; gap: 16px; }
+    .act .btn { flex: 1 1 auto; }
+    .act .ghost { display: none; } /* на телефоне WhatsApp всегда в нижней панели */
+    .main { aspect-ratio: 5 / 4; }
+    .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts li { min-height: 140px; padding: 16px; }
+    .facts li:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+  }
+</style>
